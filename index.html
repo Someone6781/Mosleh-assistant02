@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46"><title>مُصلِح | مساعد الأنظمة الشمسية</title>
+<style>
+:root{--navy:#102b46;--teal:#12a89a;--gold:#e6b84a;--bg:#f3f6f8;--ink:#182635}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}header{background:linear-gradient(135deg,#102b46,#17606a);color:white;padding:28px 18px 34px}header .wrap,main{max-width:900px;margin:auto}h1{margin:0 0 8px;font-size:28px}header p{margin:0;color:#d5e8ed}.tag{display:inline-block;background:#ffffff20;border:1px solid #ffffff40;padding:5px 10px;border-radius:20px;font-size:12px;margin-bottom:12px}main{padding:18px}.card{background:white;border-radius:16px;padding:18px;margin:0 0 15px;box-shadow:0 4px 18px #102b4610;border:1px solid #e5ebef}h2{font-size:18px;margin:0 0 14px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;font-size:13px;margin-bottom:6px;color:#526273}input,select{width:100%;padding:12px;border:1px solid #d5dfe6;border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}button{border:0;background:var(--teal);color:white;border-radius:11px;padding:13px 20px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;margin-top:14px}.muted{font-size:12px;color:#718091;line-height:1.7}.results{display:none}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.metric{background:#f0f7f7;padding:13px;border-radius:12px}.metric b{display:block;font-size:22px;color:#087f77;margin-top:5px}.option{border:1px solid #dce7eb;border-radius:12px;padding:14px;margin-top:10px}.option h3{margin:0 0 8px;font-size:16px;color:var(--navy)}.option p{margin:5px 0;font-size:14px;line-height:1.7}.warning{background:#fff7e4;border-right:4px solid var(--gold);padding:12px;border-radius:9px;font-size:13px;line-height:1.7}footer{text-align:center;padding:10px 20px 30px;color:#778594;font-size:12px}
+</style></head>
+<body>
+<header><div class="wrap"><span class="tag">نسخة تجريبية أولى · MVP</span><h1>مُصلِح</h1><p>مساعدك في دراسة وتصميم الأنظمة الشمسية — من الأحمال إلى عرض السعر.</p></div></header>
+<main>
+<section class="card"><h2>دراسة نظام شمسي جديد</h2><div class="grid">
+<div><label for="load">الحمل المتوسط أثناء التشغيل (واط)</label><input id="load" type="number" min="1" value="3000"></div>
+<div><label for="hours">ساعات التشغيل يومياً</label><input id="hours" type="number" min="1" max="24" step=".5" value="8"></div>
+<div><label for="backup">ساعات البطارية المطلوبة</label><input id="backup" type="number" min="0" max="24" step=".5" value="4"></div>
+<div><label for="sun">ساعات الشمس الفعالة</label><input id="sun" type="number" min="1" max="10" step=".5" value="5"></div>
+<div><label for="panel">قدرة اللوح (واط)</label><input id="panel" type="number" min="100" value="590"></div>
+<div><label for="voltage">جهد البطارية الاسمي</label><select id="voltage"><option value="48">48V</option><option value="24">24V</option><option value="12">12V</option></select></div>
+</div><button onclick="calculate()">احسب الدراسة المبدئية</button><p class="muted">أدخل متوسط الأحمال الفعلي، وليس مجموع قدرات الأجهزة الاسمية فقط. هذه نتائج تقديرية أولية.</p></section>
+<section class="card results" id="results"><h2>نتائج الدراسة المبدئية</h2><div class="metrics" id="metrics"></div><div id="options"></div><div class="warning" style="margin-top:14px">تنبيه هندسي: النتائج لا تغني عن مراجعة تيارات الإقلاع، معامل القدرة، بيانات الألواح وMPPT، حدود جهد البطارية، الحرارة، هبوط الجهد، الحمايات ومقاطع الكابلات قبل اعتماد التصميم والتنفيذ.</div></section>
+<section class="card"><h2>ما الذي سنضيفه لاحقاً؟</h2><p class="muted">قاعدة أسعار ومشاريعك السابقة مع تاريخ كل سعر، مقارنة عروض اقتصادي/متوسط/ممتاز، حفظ الدراسات، تجهيز عرض سعر PDF، ثم تصميم توزيع المعدات على صورة الجدار.</p></section>
+</main><footer>مُصلِح · أداة مساعدة للمختصين في الطاقة الشمسية</footer>
+<script>
+function val(id){return Number(document.getElementById(id).value)}
+function calculate(){const load=val('load'),hours=val('hours'),backup=val('backup'),sun=val('sun'),panel=val('panel'),v=val('voltage');if(!load||!hours||!sun||!panel||load<1||hours>24||sun>10||panel<100){alert('راجع القيم المدخلة');return}
+const daily=load*hours, pvkw=daily/(sun*.78), panels=Math.ceil(pvkw*1000/panel), inverter=Math.ceil(load/0.8/1000), battkwh=backup?load*backup/1000/.8:0, ah=Math.ceil(battkwh*1000/v);
+document.getElementById('metrics').innerHTML=[['الاستهلاك اليومي',daily.toLocaleString('en-US')+' Wh'],['قدرة الألواح المقترحة',(pvkw).toFixed(2)+' kWp'],['عدد الألواح',panels+' لوح'],['العاكس المبدئي',inverter+' kW'],['سعة البطارية التقريبية',battkwh.toFixed(2)+' kWh'],['سعة البطارية عند '+v+'V',ah+' Ah']].map(x=>'<div class="metric"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+document.getElementById('options').innerHTML='<div class="option"><h3>الخيار الاقتصادي</h3><p>ألواح بقدرة إجمالية لا تقل عن '+(panels*panel/1000).toFixed(2)+' kWp، وعاكس مناسب للأحمال بعد التحقق من تيار الإقلاع.</p></div><div class="option"><h3>الخيار المتوازن</h3><p>زيادة احتياطية 15% في قدرة الألواح، مع بطارية تحقق زمن الاستقلال المطلوب.</p></div><div class="option"><h3>الخيار الاحتياطي</h3><p>زيادة احتياطية 25% في قدرة الألواح ومراجعة إمكانية التوسع المستقبلي.</p></div>';
+document.getElementById('results').style.display='block';document.getElementById('results').scrollIntoView({behavior:'smooth'});}
+</script></body></html>
